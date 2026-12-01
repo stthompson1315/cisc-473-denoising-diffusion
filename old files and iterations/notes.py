@@ -117,3 +117,42 @@ MODEL_PATH = './drive/MyDrive/ddpm.pt'
 checkpoint = torch.load(MODEL_PATH, weights_only=True, map_location=torch.device('cpu'))
 model.load_state_dict(checkpoint)
 
+
+
+for target_label in [1, 3, 5, 7, 9, 10]:
+    if target_label == 10:
+        is_mean, is_std = batch_sample_gen(n_samples=3000,batches=30, model=model, generated_dir=generated_dir, label_to_gen=target_label)
+        real_dir = "./real_cifar"
+        os.makedirs(real_dir, exist_ok=True)
+        counter = 0
+        n_samples = 3000
+        for images, labels in train_loader:
+            for image in images:
+                if counter >= n_samples:
+                    break
+                # Convert [-1, 1] -> [0, 1] -> [0, 255]
+                image = (image.clamp(-1, 1) + 1) / 2
+                image = (image * 255).round().to(torch.uint8)
+
+                # [C, H, W] -> [H, W, C]
+                image = image.permute(1, 2, 0).cpu().numpy()
+
+                Image.fromarray(image).save(
+                    os.path.join(real_dir, f"{counter:05d}.png")
+                )
+
+                counter += 1
+
+            if counter >= n_samples:
+                break
+    else:
+        is_mean, is_std = batch_sample_gen(n_samples=3000,batches=30, model=model, generated_dir=generated_dir, label_to_gen=target_label)
+        gen_real_comparisons(target_label)
+    fid_value = calculate_fid_given_paths(
+    paths=['./real_cifar', './generated_cifar'],
+    batch_size=100,
+    device='cuda',
+    dims=2048
+    )
+    print(f"FID score: {fid_value}")
+    print(f"IS score and stddev: {is_mean}, {is_std}")

@@ -2,13 +2,15 @@
 
 All model training and image generation is recommended to be run on Google Colab: upload a given notebook and press "run all" to train and generate images.
 
-Due to the stochastic nature of DDPM, the results will vary from run to run if not using a seed. Original results did not record seeds, but should reproduce approximately.
+Due to the stochastic nature of the FID calculation system, FID scores may vary by 1-2 points over each run even though the generated pictures are exactly the same.
 
-Run all_results.ipynb to get every FID and IS value all at once, but be warned: can take multiple hours to fully run
+For each seed, upload the respective all_results_seed_xxx.ipynb notebook to Google Colab, as well as the 4 .pth files within the "checkpoints" folder. 
 
-Reproducability is also a potential issue with weights and training, so recommended reproduction strategy is running each notebook in "runs for results" individually
+For the sake of time, a .zip folder of the CIFAR-10 dataset can also be uploaded and unzipped in the Colab interface so that the dataset doesn't have to download for each notebook. 
 
-Starting with DDPM linear, then DDPM cosine, DDIM, CFG and finally Consistency 
+If downloading the dataset, uplaod the notebook, the checkpoints and press "run all" to see results. Please note that this process can take up to 4 hours on the Colab T4 GPU, and the runtime can terminate if on the free plan.
+
+If uploading the dataset, set "download=False" on the dataset configuration for CIFAR-10, then press "run all".
 
 
 
